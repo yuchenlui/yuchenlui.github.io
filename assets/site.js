@@ -11,7 +11,7 @@
 
   /* ---------- head bits ---------- */
   var p = S.profile;
-  document.title = p.nameZh + ' · ' + p.nameEn + ' — 研究展示';
+  document.title = p.nameZh + ' — 研究展示';
   var md = document.createElement('meta');
   md.name = 'description';
   md.content = p.role + '。' + p.tagline;
@@ -20,7 +20,7 @@
   /* ---------- hero ---------- */
   $('#brand-mark').textContent = p.monogram;
   $('#brand-zh').textContent = p.nameZh;
-  $('#brand-en').textContent = p.nameEn;
+  $('#brand-en').textContent = p.brandEn || p.nameEn;
   $('#hero-zh').textContent = p.nameZh;
   $('#hero-en').textContent = p.nameEn;
   $('#hero-role').textContent = p.role;
@@ -39,16 +39,17 @@
 
   /* ---------- topics ---------- */
   $('#topics-list').innerHTML = S.topics.map(function (t) {
-    return '<article class="topic reveal">' +
+    var body = '';
+    if (t.summary) body += '<p class="sum">' + esc(t.summary) + '</p>';
+    if (t.points && t.points.length) body += '<ul>' + t.points.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+    if (t.tags && t.tags.length) body += '<div class="tags">' + t.tags.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>';
+    return '<article class="topic reveal' + (body ? '' : ' terse') + '">' +
       '<div class="idx">' + esc(t.index) + '</div>' +
       '<div>' +
         '<div class="head"><h3>' + esc(t.title) + '</h3>' +
           '<span class="en">' + esc(t.en || '') + '</span>' +
-          '<span class="pill' + (t.statusType === 'dev' ? ' dev' : '') + '">' + esc(t.status) + '</span>' +
-        '</div>' +
-        '<p class="sum">' + esc(t.summary) + '</p>' +
-        '<ul>' + (t.points || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
-        '<div class="tags">' + (t.tags || []).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' +
+          (t.status ? '<span class="pill' + (t.statusType === 'dev' ? ' dev' : '') + '">' + esc(t.status) + '</span>' : '') +
+        '</div>' + body +
       '</div></article>';
   }).join('');
 
@@ -64,23 +65,32 @@
     '</a>';
   }).join('');
 
-  /* ---------- publications ---------- */
+  /* ---------- publications（纯文字列表，每条末尾附 PubMed / 期刊官网链接） ---------- */
   function pubHTML(d) {
-    var s = '<article class="pub reveal">';
-    s += '<div class="yr">' + esc(d.year || '') + '</div><div>';
-    s += '<h3>' + esc(d.title || '') + '</h3>';
-    if (d.authors) s += '<div class="auth">' + esc(d.authors) + '</div>';
-    var src = [d.journal, d.detail].filter(Boolean).join(' · ');
-    if (src) s += '<div class="src">' + esc(src) + '</div>';
-    if (d.status) s += '<div class="pill">' + esc(d.status) + '</div>';
-    if (d.url) s += ' <a class="btn" style="margin-left:10px;padding:4px 12px;font-size:13px" href="' + esc(d.url) + '" target="_blank" rel="noopener">PDF / DOI</a>';
-    s += '</div></article>';
+    var s = '<li class="ref">';
+    if (d.authors) s += '<span class="au">' + esc(d.authors) + '</span> ';
+    s += '<span class="ti">' + esc(d.title || '').replace(/[.\s]+$/, '') + '.</span> ';
+    s += '<span class="src">' + esc(d.journal || '') + '. ' + esc(d.year || '') + (d.detail ? ';' + esc(d.detail) : '') + '.</span>';
+    if (d.status) s += ' <span class="st">' + esc(d.status) + '</span>';
+    var lk = [];
+    if (d.pmid) {
+      lk.push('<a class="plink" href="https://pubmed.ncbi.nlm.nih.gov/' + esc(d.pmid) + '/" target="_blank" rel="noopener" title="PubMed">PubMed</a>');
+    } else if (d.url) {
+      lk.push('<a class="plink" href="' + esc(d.url) + '" target="_blank" rel="noopener" title="期刊官网">期刊官网</a>');
+    }
+    if (d.doi) {
+      var dlab = d.pmid || d.url ? 'DOI' : '期刊官网';
+      lk.push('<a class="plink" href="https://doi.org/' + esc(d.doi) + '" target="_blank" rel="noopener" title="DOI">' + dlab + '</a>');
+    }
+    if (lk.length) s += ' <span class="lk">' + lk.join(' · ') + '</span>';
+    s += '</li>';
     return s;
   }
   var L = S.links;
   var pubBox = $('#pub-box');
   if (S.publications && S.publications.length) {
-    pubBox.innerHTML = '<div class="pub-list">' + S.publications.map(pubHTML).join('') + '</div>';
+    pubBox.innerHTML = '<ol class="refs">' + S.publications.map(pubHTML).join('') + '</ol>' +
+      (S.publicationsNote ? '<p class="refs-note">' + esc(S.publicationsNote) + '</p>' : '');
   } else {
     var cards = [
       { k: 'ResearchGate', v: 'Yuchen Liu', h: L.researchgate },

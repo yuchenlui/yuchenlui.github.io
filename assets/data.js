@@ -1,16 +1,30 @@
 /* ---------------------------------------------------------------
    站点内容都在这里改，改完刷新即可（无需构建）
+
+   ── 后续更新文章（publications）──
+   在 publications 数组里加一条对象即可，字段说明：
+     year    : "年份"                    例 "2026"
+     authors : "作者（PubMed 格式）"     例 "Liu Y, Wang X, ..."
+     title   : "标题"
+     journal : "期刊名"                  例 "Molecular Cancer"
+     detail  : "卷期页"                 例 "24(1):260"（也可以只写文章号）
+     doi     : "10.xxxx/xxxxx"          用于生成 DOI 链接
+     pmid    : "41094656"               有 PubMed 编号时优先显示 PubMed 链接
+     url     : ""                       无 PMID 时可改用期刊官网链接（不填则用 DOI 链接）
+     status  : ""                       可选，如 "In press" / "Under review"
+   每条文章末尾会自动附 PubMed 链接（无 PMID 则附期刊官网 / DOI 链接）。
    --------------------------------------------------------------- */
 window.SITE = {
   profile: {
-    nameZh: "刘玉琛",
-    nameEn: "Yuchen Liu",
-    monogram: "YL",
+    nameZh: "AI4S lab",
+    nameEn: "AI for Science \u00b7 Computational Biology",
+    brandEn: "AI for Science",
+    monogram: "AI4S",
     role: "计算生物学 · 单细胞转录组 · 感染与免疫",
     tagline: "用单细胞组学与可解释的模型，读解感染和疾病中的转录程序。",
     intro: [
-      "我关注感染与疾病状态下，细胞状态是如何被重新编程的。研究以单细胞转录组为主，结合转录因子调控网络、细胞通讯推断，以及带严格验证的机器学习，想把「某个基因升高了」落到「哪个细胞、哪条程序、由谁驱动」。",
-      "同时，我把分析过程做成可复现、可审计、可复用的开源工具——数据表进得去，发表级结果出得来。"
+      "我们关注感染与疾病状态下，细胞状态是如何被重新编程的。研究以单细胞转录组为主，结合转录因子调控网络、细胞通讯推断，以及带严格验证的机器学习，想把「某个基因升高了」落到「哪个细胞、哪条程序、由谁驱动」。",
+      "同时，我们把分析过程做成可复现、可审计、可复用的开源工具——数据表进得去，发表级结果出得来。"
     ],
     keywords: ["单细胞转录组", "细胞通讯推断", "转录因子调控网络", "凝血与干扰素", "机器学习", "可复现分析", "R · Python"]
   },
@@ -29,7 +43,7 @@ window.SITE = {
       index: "01",
       title: "埃博拉病毒感染中的凝血程序",
       en: "The coagulation program in Ebola virus infection",
-      status: "稿件撰写中",
+      status: "稿件撑写中",
       statusType: "active",
       summary: "凝血障碍是埃博拉病毒病（EVD）的主要致命环节，但凝血程序是病毒直接诱导、还是炎症下游的附产品，一直没有定论。基于恒河猴感染模型的单细胞图谱，加上人肝细胞的因子实验，检验这个问题。",
       points: [
@@ -70,18 +84,10 @@ window.SITE = {
     },
     {
       index: "04",
-      title: "组学筛选的可审计流水线",
-      en: "Auditable pipeline for omics candidate screening",
+      title: "多组学候选基因筛选的可审计计算流程",
+      en: "Auditable computational workflows for multi-omics candidate screening",
       status: "持续迭代",
-      statusType: "dev",
-      summary: "「多数据集耐药候选基因筛选」这类任务，常常跑完就散。目标是把它做成确定性流水线 + 监督门控 + 可选 LLM 判读的 agent harness，让每一步都能写进论文方法学。",
-      points: [
-        "每阶段脚本 / 输入 / 产物的三方哈希落盘，重跑自动判定是否需要重算",
-        "失败分四类（transient / schema / logic / budget）各配恢复策略；产物列的契约写进 pipeline.yaml",
-        "内置负对照：置换检验 + 模式经验 p 值，回答「随机能筛出几个」",
-        "LLM 只在语义层（新颖性、归因、critic）介入，不配置则全程规则模式"
-      ],
-      tags: ["Python", "负对照", "断点续跑", "agent"]
+      statusType: "dev"
     }
   ],
 
@@ -134,13 +140,82 @@ window.SITE = {
     }
   ],
 
-  /* ---------------- 已发表文章 ----------------
-     有文章就往 publications 里加对象：
-     { year:"2026", title:"...", authors:"Liu Y, ...", journal:"Journal Name",
-       detail:"2026;12(3):e0000", doi:"10.xxxx/xxxxx", url:"https://doi.org/...", tags:["SCI"] }
-     status 留空即为已发表；写成 "Under review" / "In preparation" 会显示为预印状态标签
-  ------------------------------------------------- */
-  publications: [],
+  /* ---------------- 已发表文章（按年份倒序，简文本列表） ---------------- */
+  publications: [
+    { year: "2025", authors: "Wang J, Tian Q, Liu Y, Cai CY, Fu S, Li J, Guan Y, Liao X, Su D, Sun T, Zhang Y, Lin R, Xu Y, Pang J, Zeng L, Pan Y.",
+      title: "Targeting metalloptosis in tumor therapy: from molecular mechanisms to application of metal nanoparticles",
+      journal: "Molecular Cancer", detail: "24(1):260",
+      doi: "10.1186/s12943-025-02414-7", pmid: "41094656" },
+    { year: "2025", authors: "Tian Q, Wang J, Li Q, Liu Y, Chen Y, Feng J, Lei ZN, Patel H, Cai CY, Xu Y, Quan C, Fei L, Xiao Z, Fang S, Lin T, Chen ZS, Liu Y, Zeng L, Pan Y.",
+      title: "Branched-Chain α Keto-Acid Dehydrogenase Kinase-Mediated AKT Phosphorylation Promotes RCC Tumorigenesis and Drug Resistance",
+      journal: "Advanced Science", detail: "12(40):e11081",
+      doi: "10.1002/advs.202411081", pmid: "40789057" },
+    { year: "2025", authors: "Liu Y, Li B, Ke L, Luo T, Wu H, Lin J, Deng Y, Huang X, Xu L, Liu Y, Qi J.",
+      title: "Comprehensive Bioinformatics Analyses and Experimental Validation of the Cell Cycle Related Protein SAPCD2 as a New Biomarker and Potential Therapeutic Target in Pancreatic Cancer",
+      journal: "Journal of Inflammation Research", detail: "18:2855-2877",
+      doi: "10.2147/jir.s501850", pmid: "40034688" },
+    { year: "2024", authors: "Lei ZN, Teng QX, Koya J, Liu Y, Chen Z, Zeng L, Chen ZS, Fang S, Wang J, Liu Y, Pan Y.",
+      title: "The correlation between cancer stem cells and epithelial-mesenchymal transition: molecular mechanisms and significance in cancer theragnosis",
+      journal: "Frontiers in Immunology", detail: "15:1417201",
+      doi: "10.3389/fimmu.2024.1417201", pmid: "39403386" },
+    { year: "2024", authors: "Dai H, Liu M, Pan Y, Li T, Pan Y, Chen ZS, Li J, Liu Y, Fang S.",
+      title: "CK2B is a Prognostic Biomarker and a Potential Drug Target for Hepatocellular Carcinoma",
+      journal: "Recent Patents on Anti-Cancer Drug Discovery", detail: "19(5):622-634",
+      doi: "10.2174/0115748928262221230925090120", pmid: "37779404" },
+    { year: "2024", authors: "He Q, Xia B, Yang M, Lu K, Fan D, Li W, Liu Y, Pan Y, Yuan J.",
+      title: "Alterations in gut microbiota and bile acids by proton-pump inhibitor use and possible mediating effects on elevated glucose levels and insulin resistance",
+      journal: "FASEB Journal", detail: "38(6):e23541",
+      doi: "10.1096/fj.202302558r", pmid: "38498341" },
+    { year: "2023", authors: "Gong X, Zheng C, Jia H, Liu Y, Yang R, Chen Z, Pan Y, Li X, Liu Y.",
+      title: "A pan-cancer analysis revealing the role of LFNG, MFNG and RFNG in tumor prognosis and microenvironment",
+      journal: "BMC Cancer", detail: "23(1):1065",
+      doi: "10.1186/s12885-023-11545-3", pmid: "37932706" },
+    { year: "2023", authors: "Xu S, Chen X, Fang J, Chu H, Fang S, Zeng L, Ma H, Zhang T, Chen Y, Wang T, Zhang X, Shen T, Zheng Y, Xu D, Lu Z, Pan Y, Liu Y.",
+      title: "Comprehensive analysis of 33 human cancers reveals clinical implications and immunotherapeutic value of the solute carrier family 35 member A2",
+      journal: "Frontiers in Immunology", detail: "14:1155182",
+      doi: "10.3389/fimmu.2023.1155182", pmid: "37275857" },
+    { year: "2023", authors: "He Q, Wu S, Zhou Y, Liu Y, Xia B, Li W, Zhao J, Mi N, Xie P, Qin X, Yuan J, Pan Y.",
+      title: "Genetic factors, adherence to healthy lifestyle behaviors, and risk of bladder cancer",
+      journal: "BMC Cancer", detail: "23(1):965",
+      doi: "10.1186/s12885-023-11455-4", pmid: "37828430" },
+    { year: "2023", authors: "Zou H, Luo J, Guo Y, Tong T, Liu Y, Chen Y, Xiao Y, Ye L, Zhu C, Deng L, Wang B, Pan Y, Li P.",
+      title: "Tyrosine kinase SRC-induced YAP1-KLF5 module regulates cancer stemness and metastasis in triple-negative breast cancer",
+      journal: "Cellular and Molecular Life Sciences", detail: "80(2):41",
+      doi: "10.1007/s00018-023-04688-w", pmid: "36633714" },
+    { year: "2022", authors: "Fang S, Liu Y, Dai H, Gao T, Zeng L, Sun R, Zheng Z, Yuan J, Xia B, Pan Y.",
+      title: "Association of metabolic syndrome and the risk of bladder cancer: A prospective cohort study",
+      journal: "Frontiers in Oncology", detail: "12:996440",
+      doi: "10.3389/fonc.2022.996440", pmid: "36263231" },
+    { year: "2022", authors: "Guo R, Dai H, Liu F, Liu M, Li X, Li T, Liao J, Chen ZS, Liu Y, Fang S.",
+      title: "The Prognostic and Drug-targeting Value of Lymphoid Enhancer-binding Factor-1 in Hepatocellular Carcinoma",
+      journal: "Recent Patents on Anti-Cancer Drug Discovery", detail: "18(2):211-223",
+      doi: "10.2174/1574892817666220831122226", pmid: "36045537" },
+    { year: "2022", authors: "Li T, Liu M, Dai H, Li X, Liao J, Zheng Z, Pan Y, Liu Y, Fang S.",
+      title: "Value of Cytokine Expression in Early Diagnosis and Prognosis of Tumor Metastasis",
+      journal: "Journal of Oncology", detail: "2022:8112190",
+      doi: "10.1155/2022/8112190", pmid: "36157224" },
+    { year: "2022", authors: "Xu S, Liu Y, Ma H, Fang S, Wei S, Li X, Lu Z, Zheng Y, Liu T, Zhu X, Xu D, Pan Y.",
+      title: "A Novel Signature Integrated of Immunoglobulin, Glycosylation and Anti-Viral Genes to Predict Prognosis for Breast Cancer",
+      journal: "Frontiers in Genetics", detail: "13:834731",
+      doi: "10.3389/fgene.2022.834731", pmid: "35432482" },
+    { year: "2022", authors: "Gong X, Liu Y, Zheng C, Tian P, Peng M, Pan Y, Li X.",
+      title: "Establishment of a 4-miRNA Prognostic Model for Risk Stratification of Patients With Pancreatic Adenocarcinoma",
+      journal: "Frontiers in Oncology", detail: "12:827259",
+      doi: "10.3389/fonc.2022.827259", pmid: "35186758" },
+    { year: "2022", authors: "Xu Y, Liu SY, Zeng L, Ma H, Zhang Y, Yang H, Liu Y, Fang S, Zhao J, Xu Y, Ashby CR, He Y, Dai Z, Pan Y.",
+      title: "An Enzyme-Engineered Nonporous Copper(I) Coordination Polymer Nanoplatform for Cuproptosis-Based Synergistic Cancer Therapy",
+      journal: "Advanced Materials", detail: "34(43):e2204733",
+      doi: "10.1002/adma.202204733", pmid: "36054475" },
+    { year: "2021", authors: "You L, Li F, Sun Y, Luo L, Qin J, Wang T, Liu Y, Lai R, Li R, Guo X, Mai Q, Pan Y, Xu J, Li N",
+      title: "Extract of Acalypha australis L. inhibits lipid accumulation and ameliorates HFD-induced obesity in mice through regulating adipose differentiation by decreasing PPARγ and CEBP/α expression",
+      journal: "Food & Nutrition Research", detail: "65:4246",
+      doi: "10.29219/fnr.v65.4246", pmid: "33776618" },
+    { year: "2018", authors: "Liu Y, Lei Y, Liu W, Weng L, Lei MJ, Hu XH, Dong Z, Luo D, Yang J",
+      title: "LjCOCH interplays with LjAPP1 to maintain the nodule development in Lotus japonicus",
+      journal: "Plant Growth Regulation", detail: "85(2):267-279",
+      doi: "10.1007/s10725-018-0392-6", pmid: "" },
 
-  publicationsNote: "论文清单整理中。完整列表可查看 ResearchGate 与 Google Scholar，或直接来信索取全文与预印本。"
+  ],
+
+  publicationsNote: "论文清单持续更新中。"
 };
